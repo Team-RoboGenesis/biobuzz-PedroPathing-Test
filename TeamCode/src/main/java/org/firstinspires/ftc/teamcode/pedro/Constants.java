@@ -15,11 +15,12 @@ public class Constants {
         // return new Follower(Drivetrain, Localizer, Foresight);
         return null;
     }
+
     public static MecanumConfig drivetrainConfig = new MecanumConfig(c -> {
-        c.frontLeftName.set("leftFront");
-        c.frontRightName.set("rightFront");
-        c.backLeftName.set("leftBack");
-        c.backRightName.set("rightBack");
+        c.frontLeftName.set("rightBack");
+        c.frontRightName.set("leftBack");
+        c.backLeftName.set("rightFront");
+        c.backRightName.set("leftFront");
         c.frontLeftDirection.set(DcMotorSimple.Direction.REVERSE);
         c.frontRightDirection.set(DcMotorSimple.Direction.FORWARD);
         c.backLeftDirection.set(DcMotorSimple.Direction.REVERSE);
@@ -27,17 +28,17 @@ public class Constants {
     });
 
     public static ThreeWheelConfig localizerConfig = new ThreeWheelConfig(c -> {
-        c.leftEncoderName.set("leftBack");
-        c.rightEncoderName.set("rightBack");
-        c.strafeEncoderName.set("leftFront");
-        c.leftPodY.set(-395.7648569128615);
-        c.rightPodY.set(888.8588732786505);
-        c.strafePodX.set(844.4170806638534);
-        c.forwardTicksToInches.set(0.13595756883832266);
-        c.strafeTicksToInches.set(0.036336109008327025);
-        c.turnTicksToRadians.set(0.10915584484134909);
-        c.leftEncoderDirection.set(Encoder.FORWARD);
+        c.leftEncoderName.set("rightBack");
+        c.rightEncoderName.set("leftFront");
+        c.strafeEncoderName.set("leftBack");
+        c.leftPodY.set(4.8010774287194735);
+        c.rightPodY.set(-4.607467227826992);
+        c.strafePodX.set(1.9461584003066794);
+        c.forwardTicksToInches.set(7.155816291574575E-4);
+        c.strafeTicksToInches.set(7.396563679790431E-4);
+        c.turnTicksToRadians.set(6.270485547536568E-4);
+        c.leftEncoderDirection.set(Encoder.REVERSE);
         c.rightEncoderDirection.set(Encoder.REVERSE);
-        c.strafeEncoderDirection.set(Encoder.REVERSE);
+        c.strafeEncoderDirection.set(Encoder.FORWARD);
     });
 }
