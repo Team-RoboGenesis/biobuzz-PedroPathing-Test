@@ -15,6 +15,7 @@ public class Constants {
         // return new Follower(Drivetrain, Localizer, Foresight);
         return null;
     }
+
     public static MecanumConfig drivetrainConfig = new MecanumConfig(c -> {
         c.frontLeftName.set("rightBack");
         c.frontRightName.set("leftBack");
@@ -30,12 +31,12 @@ public class Constants {
         c.leftEncoderName.set("rightBack");
         c.rightEncoderName.set("leftFront");
         c.strafeEncoderName.set("leftBack");
-        c.leftPodY.set(5.622811227361928);
-        c.rightPodY.set(-5.2959617429676005);
-        c.strafePodX.set(3.2349378726612286);
-        c.forwardTicksToInches.set(7.140667169699374E-4);
-        c.strafeTicksToInches.set(7.382343894186405E-4);
-        c.turnTicksToRadians.set(7.432792405157542E-4);
+        c.leftPodY.set(4.8010774287194735);
+        c.rightPodY.set(-4.607467227826992);
+        c.strafePodX.set(1.9461584003066794);
+        c.forwardTicksToInches.set(7.155816291574575E-4);
+        c.strafeTicksToInches.set(7.396563679790431E-4);
+        c.turnTicksToRadians.set(6.270485547536568E-4);
         c.leftEncoderDirection.set(Encoder.REVERSE);
         c.rightEncoderDirection.set(Encoder.REVERSE);
         c.strafeEncoderDirection.set(Encoder.FORWARD);
