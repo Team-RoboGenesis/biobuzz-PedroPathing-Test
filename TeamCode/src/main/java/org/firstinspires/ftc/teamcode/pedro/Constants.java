@@ -36,7 +36,7 @@ public class Constants {
         c.strafePodX.set(1.9461584003066794);
         c.forwardTicksToInches.set(7.155816291574575E-4);
         c.strafeTicksToInches.set(7.396563679790431E-4);
-        c.turnTicksToRadians.set(6.270485547536568E-4);
+        c.turnTicksToRadians.set(7.035e-4);
         c.leftEncoderDirection.set(Encoder.REVERSE);
         c.rightEncoderDirection.set(Encoder.REVERSE);
         c.strafeEncoderDirection.set(Encoder.FORWARD);

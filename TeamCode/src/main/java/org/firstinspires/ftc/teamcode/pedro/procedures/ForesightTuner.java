@@ -798,7 +798,8 @@ class HeadingTuner extends TuningOpMode<Double> {
         // With fewer than two samples between 10% and 80% the slope is NaN, which `== 0` let through.
         if (x.size() < 2 || !Double.isFinite(linReg[1]) || linReg[1] >= 0) {
             throw new IllegalArgumentException("Failed calibration: only " + x.size()
-                    + " samples while the robot sped up.");
+                    + " samples while the robot sped up. N=" + N
+                    + " K=" + K + " slope=" + linReg[1]);
         }
         this.tau = -1.0/linReg[1];
     }
