@@ -17,8 +17,8 @@ public class testAuto extends OpMode {
     private Follower follower;
     private final PoseFactory p = PoseFactory.degrees();
     // our poses
-    private final Pose startPose = p.of(24, 24, 0);
-    private final Pose park = p.of(48, 48, 90);
+    private final Pose startPose = p.of(72, 24, 90);
+    private final Pose park = p.of(72, 118.66, 180);
 
     private Path park() {
         return line(startPose, park).linear(startPose, park);

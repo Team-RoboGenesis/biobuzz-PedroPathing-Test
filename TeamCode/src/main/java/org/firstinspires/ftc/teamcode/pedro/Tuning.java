@@ -25,7 +25,7 @@ public class Tuning {
         return new Tests(
                 hardwareMap -> new Mecanum(hardwareMap, Constants.drivetrainConfig),
                 hardwareMap -> new ThreeWheelLocalizer(hardwareMap, Constants.localizerConfig),
-                null);
+                () -> new com.pedropathing.algorithm.Foresight(Constants.foresightConfig));
     }
 
     @Tuner
