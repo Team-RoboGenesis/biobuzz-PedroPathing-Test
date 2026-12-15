@@ -2,9 +2,6 @@ package org.firstinspires.ftc.teamcode.TeleOp;
 
 import static org.firstinspires.ftc.teamcode.autos.subsystems.sleep;
 
-import android.graphics.Color;
-import android.os.Build;
-
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
@@ -15,17 +12,11 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.DistanceSensor;
-import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
-import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
-import com.qualcomm.robotcore.hardware.NormalizedRGBA;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.teamcode.autos.subsystems;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.GateSensor;
 import org.firstinspires.ftc.teamcode.subsystems.PIDF;
@@ -62,8 +53,8 @@ public class basicTeleOp extends OpMode {
     // config
     private final double distInThreshold = 10; // TODO: get real value
     private final double distOutThreshold = 10; // TODO: get real value
-    private final double lowerTurretLimit = -140;
-    private final double upperTurretLimit = 140;
+    private final double lowerTurretLimit = -100;
+    private final double upperTurretLimit = 100;
 
     // device setup
     private PIDF flywheelPidf;
@@ -90,6 +81,8 @@ public class basicTeleOp extends OpMode {
 
     // starting values
     private List<Double> closest = new ArrayList<>();
+    private double xTarget = 0;
+    private double yTarget = 0;
     private Map<Double, List<Double>> points = new HashMap<>();
     private List<Double> RPMs = new ArrayList<>();
     private List<Double> motorPowers = new ArrayList<>();
@@ -101,7 +94,7 @@ public class basicTeleOp extends OpMode {
     private List<Double> robotXPositions = new ArrayList<>();
     private List<Double> robotYPositions = new ArrayList<>();
     private List<Double> robotHeadings = new ArrayList<>();
-    private List<Double> RRHeadings = new ArrayList<>();
+    private List<Double> headings = new ArrayList<>();
     private List<Double> intakeRPMs = new ArrayList<>();
     private List<Double> intakePowers = new ArrayList<>();
     private List<Double> leftFlowerPositions = new ArrayList<>();
@@ -144,6 +137,19 @@ public class basicTeleOp extends OpMode {
         return points.get(closest);
     }
 
+    private void saveLog() {
+        StringBuilder dataString = new StringBuilder();
+
+        // make data string
+        for (List<Double> point : data) {
+            dataString.append("\n").append(point.stream()
+                    .map(String::valueOf)
+                    .collect(Collectors.joining(",")));
+        }
+
+        fileUtil.overwriteFromIndex(dataString.toString(), 0);
+    }
+
     @Override
     public void init() {
         follower = Constants.create(hardwareMap);
@@ -176,14 +182,14 @@ public class basicTeleOp extends OpMode {
         data.add(robotXPositions);
         data.add(robotYPositions);
         data.add(robotHeadings);
-        data.add(RRHeadings);
+        data.add(headings);
         data.add(intakeRPMs);
         data.add(intakePowers);
         data.add(rightFlowerPositions);
         data.add(leftFlowerPositions);
         data.add(voltages);
         voltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
-        SimpleDateFormat formatter = new SimpleDateFormat("HH-mm-ss", Locale.US); // DO NOT USE COLONS IN THIS
+        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd HH-mm-ss", Locale.US); // DO NOT USE COLONS IN THIS
         formattedTime = formatter.format(new Date());
         fileUtil.init(hardwareMap.appContext, "log " + formattedTime);
 
@@ -349,32 +355,12 @@ public class basicTeleOp extends OpMode {
         } else if (gamepad2.dpad_up) {
             rightFlowerIntake.setPosition(armUpPos);
             leftFlowerIntake.setPosition(armUpPos);
-        } else if (gamepad2.right_stick_button) {
-            String dataString = "";
-
-            // make data string
-            for (List<Double> point : data) {
-                dataString += "\n" + point.stream()
-                        .map(String::valueOf)
-                        .collect(Collectors.joining(","));
-            }
-
-            fileUtil.overwriteFromIndex(dataString, 0);
-
-            // add file data to telemetry
-            try {
-                fileUtil.overwriteFromIndex(dataString, 0);
-                telemetry.addData("Log path", fileUtil.getFilePath());
-                telemetry.addData("Samples saved", times.size());
-            } catch (Exception e) {
-                telemetry.addData("SAVE FAILED", e.toString());
-            }
-
-            sleep(2000);
-
-            telemetry.update();
-
-            sleep(3000);
+        } else if (gamepad2.right_trigger_pressed) {
+            xTarget = 12;
+            yTarget = -48;
+        } else if (gamepad2.left_trigger_pressed) {
+            xTarget = 12;
+            yTarget = 0;
         } else if (gamepad2.b) {
             intake.setPower(-INTAKEPOWER);
         } else if (!gamepad2.y) {
@@ -386,12 +372,12 @@ public class basicTeleOp extends OpMode {
 
         turretBase.setPower(-0.5 * gamepad2.right_stick_y);
 
-        targetRPM += -10 * gamepad2.left_stick_y;
+        targetRPM += -1 * gamepad2.left_stick_y;
 
         // tick PIDF
-        closest = getClosestPoint(pose.x()); // get closest hive position based on X position
-        double goalX = closest.get(0);
-        double goalY = closest.get(1);
+        closest = getClosestPoint(0); // get closest hive position based on X position TODO: replace with pose.x()
+        double goalX = xTarget;
+        double goalY = yTarget;
 
         telemetry.addData("closest gaol x", goalX);
         telemetry.addData("closest gaol y", goalY);
@@ -403,14 +389,15 @@ public class basicTeleOp extends OpMode {
                 goalX - pose.x()
         );
 
-//        turretTargetAngle = angleToTarget - robotHeading;
-//
-//        turretTargetAngle = Math.atan2(
-//                Math.sin(turretTargetAngle),
-//                Math.cos(turretTargetAngle)
-//        );
-//
-//        turretTargetAngle = Math.toDegrees(turretTargetAngle);
+        turretTargetAngle = angleToTarget - robotHeading;
+
+        turretTargetAngle = Math.atan2(
+                Math.sin(turretTargetAngle),
+                Math.cos(turretTargetAngle)
+        );
+
+        turretTargetAngle = Math.toDegrees(turretTargetAngle);
+        turretTargetAngle = Math.max(lowerTurretLimit, Math.min(upperTurretLimit, turretTargetAngle));
 
         telemetry.addData("target angle", turretTargetAngle);
 
@@ -424,12 +411,23 @@ public class basicTeleOp extends OpMode {
         turretCurrentAngle = (currentTicks / TICKS_PER_TURRET_ROTATION) * 360.0;
         telemetry.addData("current angle", turretCurrentAngle);
 
-//        double servoPower = turretBasePid.tick(turretTargetAngle, turretCurrentAngle, dt);
-//        if (Math.abs(servoPower) < 0.25 && !(Math.abs(servoPower) < 0.03)) {
-//            servoPower = 0.25 * Math.signum(servoPower);
-//        }
-//        servoPower = Math.max(-ON, Math.min(ON, servoPower));
-//        turretBase.setPower(servoPower);
+        double error = turretTargetAngle - turretCurrentAngle;
+        double pidPower = turretBasePid.tick(turretTargetAngle, turretCurrentAngle, dt);
+        double servoPower = 0;
+
+        if (Math.abs(gamepad2.right_stick_y) > 0.05) {
+            servoPower = -0.5 * gamepad2.right_stick_y;
+        }  else if (Math.abs(error) > 3.0) {
+            servoPower = pidPower + 0.19 * Math.signum(error);
+        }
+
+        servoPower = Math.max(-ON, Math.min(ON, servoPower));
+        if ((turretCurrentAngle >= upperTurretLimit && servoPower > 0)
+                || (turretCurrentAngle <= lowerTurretLimit && servoPower < 0)) {
+            servoPower = 0;
+        }
+        turretBase.setPower(servoPower);
+
         double temp = 0;
         double motorPower = 0;
         if (flywheelPidfEnabled) {
@@ -451,12 +449,12 @@ public class basicTeleOp extends OpMode {
             voltages.add(voltageSensor.getVoltage());
             targetRPMs.add(targetRPM);
             currentAngles.add(turretCurrentAngle);
-            servoPowers.add(0.0);
+            servoPowers.add(servoPower);
             targetAngles.add(turretTargetAngle);
             robotXPositions.add(pose.x());
             robotYPositions.add(pose.y());
             robotHeadings.add(Math.toDegrees(robotHeading));
-            RRHeadings.add(Math.toDegrees(pose.heading()));
+            headings.add(Math.toDegrees(pose.heading()));
             intakePowers.add(intake.getPower());
             rightFlowerPositions.add(rightFlowerIntake.getPosition());
             leftFlowerPositions.add(leftFlowerIntake.getPosition());
@@ -464,11 +462,17 @@ public class basicTeleOp extends OpMode {
             times.add(currentSecond);
         }
 
+        telemetry.addData("samples", times.size());
         telemetry.addData("current second", currentSecond);
 
         lastTime = currentTime;
         iterations++;
         targetRPM = temp;
         telemetry.update();
+    }
+
+    @Override
+    public void stop() {
+        saveLog();
     }
 }
