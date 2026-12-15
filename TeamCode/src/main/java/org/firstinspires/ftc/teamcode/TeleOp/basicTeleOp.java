@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.TeleOp;
 
-import static org.firstinspires.ftc.teamcode.autos.subsystems.sleep;
-
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
@@ -20,7 +18,6 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.GateSensor;
 import org.firstinspires.ftc.teamcode.subsystems.PIDF;
-import org.firstinspires.ftc.teamcode.tests.fileUtil;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -48,7 +45,7 @@ public class basicTeleOp extends OpMode {
     private final double armUpPos = 0;
     private final double trasferServoSpeed = 1;
     private final double startX = 0;
-    private final double startY = -53;
+    private final double startY = 0; // TODO: get real value (around -53)
 
     // config
     private final double distInThreshold = 10; // TODO: get real value
@@ -228,10 +225,10 @@ public class basicTeleOp extends OpMode {
         flywheelPidf = new PIDF(p, i, d, f);
 
         // make turret angle PID
-        p = 0.005;
+        p = 0.008;
         i = 0;
-        d = 0;
-        turretBasePid = new PIDF(p, i, d, 0);
+        d = 0.0003;
+        turretBasePid = new PIDF(p, i, d);
 
         // make hive centers
         // TODO: add real values
@@ -247,6 +244,13 @@ public class basicTeleOp extends OpMode {
 //        leds.add(hardwareMap.get(Servo.class, "led2"));
 //        leds.add(hardwareMap.get(Servo.class, "led3"));
 //        leds.add(hardwareMap.get(Servo.class, "led4"));
+
+        try {
+            telemetry.addData("Log path", fileUtil.getFilePath());
+        } catch (Exception e) {
+            telemetry.addData("LOG ERROR", e.toString());
+        }
+        telemetry.update();
     }
 
     @Override
@@ -356,11 +360,14 @@ public class basicTeleOp extends OpMode {
             rightFlowerIntake.setPosition(armUpPos);
             leftFlowerIntake.setPosition(armUpPos);
         } else if (gamepad2.right_trigger_pressed) {
-            xTarget = 12;
-            yTarget = -48;
+            xTarget = 1;
+            yTarget = 1;
         } else if (gamepad2.left_trigger_pressed) {
-            xTarget = 12;
-            yTarget = 0;
+            xTarget = -1;
+            yTarget = 1;
+        } else if (gamepad2.dpad_right) {
+            xTarget = 0;
+            yTarget = 1;
         } else if (gamepad2.b) {
             intake.setPower(-INTAKEPOWER);
         } else if (!gamepad2.y) {
@@ -461,6 +468,8 @@ public class basicTeleOp extends OpMode {
             currentSecond = currentTime / 1_000_000_000 - startingTime;
             times.add(currentSecond);
         }
+
+        if (iterations % 150 == 0) saveLog();
 
         telemetry.addData("samples", times.size());
         telemetry.addData("current second", currentSecond);

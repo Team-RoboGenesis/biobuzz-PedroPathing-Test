@@ -6,10 +6,16 @@ public class PIDF {
     private double previousError;
     private boolean initialized = false;
 
+    public PIDF(double p, double i, double d) {
+        // fallback for if you don't supply initialI or F
+        this(p, i, d, 0.0);
+    }
+
     public PIDF(double p, double i, double d, double f) {
         // fallback for if you don't supply initialI
         this(p, i, d, f, 0.0);
     }
+
     public PIDF(double p, double i, double d, double f, double initialI) {
         // initialize variables
         this.p = p;
@@ -19,6 +25,7 @@ public class PIDF {
         this.integral = initialI;
         this.previousError = 0.0;
     }
+
     public double tick(double target, double current, double dt) {
         // tick one timestep
         double error = target - current;
