@@ -79,7 +79,7 @@ public class basicTeleOp extends OpMode {
     // starting values
     private List<Double> closest = new ArrayList<>();
     private double xTarget = 0;
-    private double yTarget = 0;
+    private double yTarget = 1;
     private Map<Double, List<Double>> points = new HashMap<>();
     private List<Double> RPMs = new ArrayList<>();
     private List<Double> motorPowers = new ArrayList<>();
@@ -114,6 +114,8 @@ public class basicTeleOp extends OpMode {
     private boolean flywheelPidfEnabled = false;
     private double iterations = 0;
     private String formattedTime = null;
+    private double stuckTime = 0;
+    private double stuckRefAngle = 0;
 
     public List<Double> getClosestPoint(double value) {
         List<Double> xValues = new ArrayList<>(points.keySet());
@@ -382,9 +384,9 @@ public class basicTeleOp extends OpMode {
         targetRPM += -1 * gamepad2.left_stick_y;
 
         // tick PIDF
-        closest = getClosestPoint(0); // get closest hive position based on X position TODO: replace with pose.x()
-        double goalX = xTarget;
-        double goalY = yTarget;
+        closest = getClosestPoint(pose.x()); // get closest hive position based on X position
+        double goalX = xTarget; // TODO: replace with closest.get(0)
+        double goalY = yTarget; // TODO: replace with closest.get(1)
 
         telemetry.addData("closest gaol x", goalX);
         telemetry.addData("closest gaol y", goalY);
@@ -424,8 +426,20 @@ public class basicTeleOp extends OpMode {
 
         if (Math.abs(gamepad2.right_stick_y) > 0.05) {
             servoPower = -0.5 * gamepad2.right_stick_y;
-        }  else if (Math.abs(error) > 3.0) {
-            servoPower = pidPower + 0.19 * Math.signum(error);
+        } else if (Math.abs(error) > 3.0) {
+            // apply a boost if the turret gets stuck
+            if (Math.abs(turretCurrentAngle - stuckRefAngle) > 1.0) {
+                stuckRefAngle = turretCurrentAngle;   // it's moving, reset
+                stuckTime = 0;
+            } else {
+                stuckTime += dt;
+            }
+            double boost = Math.min(0.35, Math.max(0, stuckTime - 0.2));  // ramps up 0.35 over ~0.55 s
+            // add boost and striction constant
+            servoPower = pidPower + (0.19 + boost) * Math.signum(error);
+        } else {
+            stuckRefAngle = turretCurrentAngle;
+            stuckTime = 0;
         }
 
         servoPower = Math.max(-ON, Math.min(ON, servoPower));
